@@ -37,9 +37,10 @@ module Inertia
 
       hook_for :test_framework, in: :rails, as: :scaffold do |generator|
         if generator.namespace == 'rspec:scaffold'
-          # RSpec renders Rails templates in its view specs. Inertia generates frontend components.
+          require_relative 'rspec_scaffold'
+
           view_specs = Thor::Option.new(:view_specs, type: :boolean, default: false)
-          invoke generator, nil, nil, command_options: { view_specs: view_specs }
+          invoke RspecScaffoldGenerator, nil, nil, command_options: { view_specs: view_specs }
         else
           invoke generator
         end
