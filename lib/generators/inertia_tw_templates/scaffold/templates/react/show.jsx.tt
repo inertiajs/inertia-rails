@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react'
+
 import <%= inertia_component_name %> from './<%= singular_name %>'
 
 export default function Show({ <%= singular_table_name %> }) {

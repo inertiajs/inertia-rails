@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react'
 import { Fragment } from 'react'
+
 import <%= inertia_component_name %> from './<%= singular_name %>'
 
 export default function Index({ <%= plural_table_name %> }) {

@@ -1,6 +1,9 @@
 export default function <%= inertia_component_name %>({ <%= singular_table_name %> }) {
   return (
     <div>
+<% if attributes.all?(&:password_digest?) -%>
+      <p>ID: {<%= singular_table_name %>.id}</p>
+<% end -%>
 <% attributes.reject(&:password_digest?).each do |attribute| -%>
       <p>
         <strong><%= attribute.human_name %>:</strong>

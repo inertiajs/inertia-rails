@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react'
+
 import Form from './form'
 
 export default function Edit({ <%= singular_table_name %> }) {
@@ -9,7 +10,9 @@ export default function Edit({ <%= singular_table_name %> }) {
       <h1>Editing <%= human_name.downcase %></h1>
 
       <Form
+<% if form_uses_record? -%>
         <%= singular_table_name %>={<%= singular_table_name %>}
+<% end -%>
         action={`<%= js_resource_path %>`}
         method="patch"
         submitText="Update <%= human_name %>"

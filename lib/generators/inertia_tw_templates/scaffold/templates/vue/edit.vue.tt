@@ -28,6 +28,7 @@
 
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
+
 import Form from './form.vue'
 
 const { <%= singular_table_name %> } = defineProps(['<%= singular_table_name %>'])
