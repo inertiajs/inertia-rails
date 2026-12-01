@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* Fix the `inertia_reload_only`, `inertia_reload_except` and `inertia_load_deferred_props` test helpers getting a `409` in apps that set `config.version`, as the install generator does. They now send the version of the page, as the client does. It is also available as `inertia.version` (@singye3)
+
 ## [3.24.0] - 2026-11-26
 
 * Honor `to_inertia` on arrays and hashes nested in array props, and speed up partial reloads with nested `only` and `except` paths. Pass `ActiveSupport::OrderedOptions` as `options.to_h` to send its keys (@skryukov).
