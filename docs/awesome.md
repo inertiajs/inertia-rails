@@ -70,7 +70,7 @@ A curated list of community resources, tools, and content for Inertia Rails.
 
 - [Calm Companies](https://calmcompanies.club) — Get weekly emails when companies with a great work culture are hiring
 - [Clipflow](https://www.clipflow.co) — Project management for content creators
-- [Crevio](https://crevio.co) — All-In-One creator store
+- [Crevio](https://crevio.co) — An AI employee that runs your small business
 - [Hardcover](https://hardcover.app) — A social network for book lovers
 - [Katara](https://trykatara.com) - A reverse job board for software engineers
 - [OG Pilot](https://ogpilot.com) — A dynamic Open Graph image generator tool
