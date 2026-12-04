@@ -724,5 +724,55 @@ RSpec.describe InertiaRails::RSpec, type: :request do
         expect(inertia.props).to eq original_props
       end
     end
+
+    # The middleware answers a reload that comes with another version than the
+    # app's with a 409, after the props of that reload were already rendered.
+    describe 'the response to a reload' do
+      before { get deferred_props_path }
+
+      it 'is the reloaded page when the app sets no version' do
+        inertia_reload_only(:level)
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      context 'when the app sets a version' do
+        with_inertia_config version: '1.0'
+
+        it 'is the reloaded page for inertia_reload_only' do
+          expect(inertia.version).to eq '1.0'
+
+          inertia_reload_only(:level)
+
+          expect(response).to have_http_status(:ok)
+        end
+
+        it 'is the reloaded page for inertia_reload_except' do
+          inertia_reload_except(:level)
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context 'when the version depends on the controller' do
+        with_inertia_config version: -> { controller_name }
+
+        it 'is the reloaded page' do
+          inertia_reload_only(:level)
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context 'when the version is blank' do
+        with_inertia_config version: ''
+
+        it 'is a 409, as the client does not send a blank version' do
+          inertia_reload_only(:level)
+
+          expect(response).to have_http_status(:conflict)
+        end
+      end
+    end
   end
 end
