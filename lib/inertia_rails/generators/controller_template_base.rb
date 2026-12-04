@@ -47,7 +47,12 @@ module InertiaRails
       end
 
       def root_path
-        (defined?(ViteRuby) ? ViteRuby.config.source_code_dir : 'app/frontend')
+        return ViteRuby.config.source_code_dir if defined?(ViteRuby)
+        return 'app/frontend' unless defined?(RailsVite)
+
+        config = RailsVite.config
+        path = config.respond_to?(:source_path) ? config.source_path : config.source_dir
+        path.presence || 'app/javascript'
       end
 
       def extension

@@ -1,7 +1,12 @@
 import { Head, Link } from '@inertiajs/react'
+
 import Form from './form'
 
+<% if form_uses_record? -%>
 export default function New({ <%= singular_table_name %> }) {
+<% else -%>
+export default function New() {
+<% end -%>
   return (
     <>
       <Head title="New <%= human_name.downcase %>" />
@@ -10,7 +15,9 @@ export default function New({ <%= singular_table_name %> }) {
         <h1 className="font-bold text-4xl">New <%= human_name.downcase %></h1>
 
         <Form
+<% if form_uses_record? -%>
           <%= singular_table_name %>={<%= singular_table_name %>}
+<% end -%>
           method="post"
           action="<%= js_resources_path %>"
           submitText="Create <%= human_name %>"

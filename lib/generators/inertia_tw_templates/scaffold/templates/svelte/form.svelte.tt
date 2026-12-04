@@ -1,7 +1,7 @@
 <script>
   import { Form } from '@inertiajs/svelte'
 
-  let { <%= singular_table_name %>, submitText, ...restProps } = $props()
+  let { <%= "#{singular_table_name}, " if form_uses_record? %>submitText, ...restProps } = $props()
 </script>
 
 <Form
@@ -10,7 +10,9 @@
   {...restProps}
 >
   {#snippet children({
+<% if attributes.any? -%>
     errors,
+<% end -%>
     processing,
   })}
 <% attributes.each do |attribute| -%>

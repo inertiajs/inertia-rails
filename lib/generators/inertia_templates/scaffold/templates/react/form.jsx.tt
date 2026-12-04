@@ -1,12 +1,12 @@
 import { Form as InertiaForm } from '@inertiajs/react'
 
-export default function Form({ <%= singular_table_name %>, submitText, ...formProps }) {
+export default function Form({ <%= "#{singular_table_name}, " if form_uses_record? %>submitText, ...formProps }) {
   return (
     <InertiaForm
       transform={data => ({ <%= singular_table_name %>: data })}
       {...formProps}
     >
-      {({ errors, processing }) => (
+      {({ <%= 'errors, ' if attributes.any? %>processing }) => (
         <>
 <% attributes.each do |attribute| -%>
 <% if attribute.password_digest? -%>

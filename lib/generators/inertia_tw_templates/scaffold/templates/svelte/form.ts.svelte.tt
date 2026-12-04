@@ -3,10 +3,14 @@
   import { Form } from '@inertiajs/svelte'
   import type { ComponentProps } from 'svelte'
 
+<% if form_uses_record? -%>
   import type { <%= inertia_model_type %> } from './types'
+<% end -%>
 
-  let { <%= singular_table_name %>, submitText, ...restProps }: {
+  let { <%= "#{singular_table_name}, " if form_uses_record? %>submitText, ...restProps }: {
+<% if form_uses_record? -%>
     <%= singular_table_name %>: <%= inertia_model_type %>
+<% end -%>
     submitText: string
   } & ComponentProps<typeof Form> = $props()
 </script>
@@ -16,7 +20,9 @@
   {...restProps}
 >
   {#snippet children({
+<% if attributes.any? -%>
     errors,
+<% end -%>
     processing,
   }: FormComponentSlotProps)}
 <% attributes.each do |attribute| -%>

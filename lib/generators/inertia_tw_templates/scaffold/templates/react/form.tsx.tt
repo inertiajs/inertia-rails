@@ -1,21 +1,23 @@
 import { type FormComponentProps } from '@inertiajs/core'
 import { Form as InertiaForm } from '@inertiajs/react'
 
-import type { <%= inertia_model_type %>, <%= inertia_model_form_type %> } from './types'
+import type { <%= inertia_model_form_type %><%= ", #{inertia_model_type}" if form_uses_record? %> } from './types'
 
 type FormProps = FormComponentProps<<%= inertia_model_form_type %>> & {
+<% if form_uses_record? -%>
   <%= singular_table_name %>: <%= inertia_model_type %>
+<% end -%>
   submitText: string
 }
 
-export default function Form({ <%= singular_table_name %>, submitText, ...formProps }: FormProps) {
+export default function Form({ <%= "#{singular_table_name}, " if form_uses_record? %>submitText, ...formProps }: FormProps) {
   return (
     <InertiaForm<<%= inertia_model_form_type %>>
       transform={data => ({ <%= singular_table_name %>: data })}
       className="contents"
       {...formProps}
     >
-      {({ errors, processing }) => (
+      {({ <%= 'errors, ' if attributes.any? %>processing }) => (
         <>
 <% attributes.each do |attribute| -%>
           <div className="my-5">

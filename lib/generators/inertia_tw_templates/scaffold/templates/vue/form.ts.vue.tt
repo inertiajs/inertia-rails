@@ -2,7 +2,7 @@
   <Form
     class="contents"
     :transform="data => ({ <%= singular_table_name %>: data })"
-    v-slot="{ processing, errors }"
+    v-slot="{ processing<%= ', errors' if attributes.any? %> }"
     v-bind="$attrs"
   >
 <% attributes.each do |attribute| -%>
@@ -102,9 +102,10 @@
 
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3'
-import { <%= inertia_model_type %> } from './types'
 
-const { <%= singular_table_name %>, submitText } = defineProps<{
+import type { <%= inertia_model_type %> } from './types'
+
+defineProps<{
   <%= singular_table_name %>: <%= inertia_model_type %>
   submitText: string
 }>()

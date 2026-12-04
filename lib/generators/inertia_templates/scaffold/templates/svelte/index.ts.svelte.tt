@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Link, page } from '@inertiajs/svelte'
-  import <%= inertia_component_name %> from './<%= singular_name %>.svelte'
-  import type { <%= inertia_model_type %> } from './types'
+
+  <%= item_imports.join("\n  ") %>
 
   let { <%= plural_table_name %> }: {
     <%= plural_table_name %>: <%= inertia_model_type %>[]

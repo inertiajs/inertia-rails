@@ -35,7 +35,16 @@ module Inertia
         invoke route unless options.skip_routes?
       end
 
-      hook_for :test_framework, in: :rails, as: :scaffold
+      hook_for :test_framework, in: :rails, as: :scaffold do |generator|
+        if generator.namespace == 'rspec:scaffold'
+          require_relative 'rspec_scaffold'
+
+          view_specs = Thor::Option.new(:view_specs, type: :boolean, default: false)
+          invoke RspecScaffoldGenerator, nil, nil, command_options: { view_specs: view_specs }
+        else
+          invoke generator
+        end
+      end
 
       # Invoke the helper using the controller name (pluralized)
       hook_for :helper, in: :rails, as: :scaffold do |invoked|

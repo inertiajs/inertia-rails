@@ -75,7 +75,7 @@ class <%= controller_class_name %>Controller < <%= parent_controller %>
       <%- if attributes_names.empty? -%>
       params.fetch(:<%= singular_table_name %>, {})
       <%- elsif Rails::VERSION::MAJOR >= 8 -%>
-      params.expect(<%= singular_table_name %>: [<%= permitted_params %>])
+      params.expect(<%= singular_table_name %>: [ <%= permitted_params %> ])
       <%- else -%>
       params.require(:<%= singular_table_name %>).permit(<%= permitted_params %>)
       <%- end -%>
@@ -86,12 +86,12 @@ class <%= controller_class_name %>Controller < <%= parent_controller %>
         <%= attributes_to_serialize.map { |attribute| ":#{attribute}" }.join(", ") %>
       ])<%- if attributes.any?(&:attachment?) || attributes.any?(&:attachments?) -%>.tap do |hash|
           <%- attributes.filter(&:attachment?).map do |attribute| -%>
-        hash["<%= attribute.column_name %>"] = {filename: <%= singular_table_name %>.<%= attribute.column_name %>.filename, url: url_for(<%= singular_table_name %>.<%= attribute.column_name %>)} if <%= singular_table_name %>.<%= attribute.column_name %>.attached?
+        hash["<%= attribute.column_name %>"] = { filename: <%= singular_table_name %>.<%= attribute.column_name %>.filename, url: url_for(<%= singular_table_name %>.<%= attribute.column_name %>) } if <%= singular_table_name %>.<%= attribute.column_name %>.attached?
           <%- end -%>
           <%- attributes.filter(&:attachments?).map do |attribute| -%>
         hash["<%= attribute.column_name %>"] =
           <%= singular_table_name %>.<%= attribute.column_name %>.flat_map do |file|
-            {filename: file.filename.to_s, url: url_for(file)}
+            { filename: file.filename.to_s, url: url_for(file) }
           end
           <%- end -%>
       end<% end %>
