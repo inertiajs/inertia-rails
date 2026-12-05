@@ -76,6 +76,27 @@ RSpec.describe 'flash data shared via redirect', type: :request do
       parsed = JSON.parse(response.body)
       expect(parsed['flash']).to eq({ 'kept' => 'this was .now but kept' })
     end
+
+    it 'persists flash.inertia when overriding a key previously set via flash.now.inertia' do
+      post redirect_with_overridden_inertia_flash_now_path, headers: headers
+      get response.headers['Location'], headers: headers
+
+      parsed = JSON.parse(response.body)
+      expect(parsed['flash']).to eq({ 'toast' => 'persisted' })
+    end
+
+    it 'does not mutate in-memory flash.now.inertia entries in to_session_value' do
+      flash_hash = ActionDispatch::Flash::FlashHash.new
+      flash_hash.now.inertia[:temp] = 'only now'
+      flash_hash.inertia[:saved] = 'next request'
+
+      expect(flash_hash.to_session_value).to eq(
+        'discard' => [],
+        'flashes' => { 'inertia' => { 'saved' => 'next request' } }
+      )
+      expect(flash_hash.inertia[:temp]).to eq('only now')
+      expect(flash_hash.inertia[:saved]).to eq('next request')
+    end
   end
 
   context 'flash with errors' do
@@ -102,6 +123,18 @@ RSpec.describe 'flash data shared via redirect', type: :request do
       get response.headers['Location'], headers: headers
       parsed = JSON.parse(response.body)
       expect(parsed['flash']).to eq({ 'toast' => 'Hello!' })
+    end
+
+    it 'preserves flash set via flash.inertia[]= on the second redirect' do
+      post double_redirect_with_flash_method_path, headers: headers
+      expect(flash[:inertia]).to eq({ 'first' => 'first flash' })
+
+      get response.headers['Location'], headers: headers
+      expect(response).to have_http_status(:redirect)
+
+      get response.headers['Location'], headers: headers
+      parsed = JSON.parse(response.body)
+      expect(parsed['flash']).to eq({ 'second' => 'second flash' })
     end
   end
 

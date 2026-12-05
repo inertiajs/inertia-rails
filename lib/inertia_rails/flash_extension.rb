@@ -16,6 +16,11 @@ module InertiaRails
       @inertia_now_keys ||= Set.new
     end
 
+    # Whether the inertia flash entry is currently marked for discard
+    def inertia_discarded?
+      @discard&.include?(INERTIA_KEY) || false
+    end
+
     # Clear .now tracking when user explicitly keeps :inertia or all flash
     def keep(key = nil)
       @inertia_now_keys&.clear if key.nil? || key.to_s == INERTIA_KEY
@@ -24,13 +29,22 @@ module InertiaRails
 
     # Override to filter .now keys from nested inertia hash before session persistence
     def to_session_value
-      inertia_hash = self[INERTIA_KEY]
-      if inertia_hash.is_a?(Hash) && @inertia_now_keys&.any?
-        @inertia_now_keys.each { |k| inertia_hash.delete(k.to_s) }
-        delete(INERTIA_KEY) if inertia_hash.empty?
+      value = super
+      return value unless value && @inertia_now_keys&.any?
+
+      inertia_hash = value['flashes'][INERTIA_KEY]
+      return value unless inertia_hash.is_a?(Hash)
+
+      persisted = inertia_hash.reject { |k, _| @inertia_now_keys.include?(k.to_s) }
+      flashes = value['flashes'].dup
+      if persisted.empty?
+        flashes.delete(INERTIA_KEY)
+        return nil if flashes.empty?
+      else
+        flashes[INERTIA_KEY] = persisted
       end
 
-      super
+      value.merge('flashes' => flashes)
     end
 
     class InertiaFlashScope
@@ -45,9 +59,27 @@ module InertiaRails
       end
 
       def []=(key, value)
-        @flash[INERTIA_KEY] ||= {}
-        @flash[INERTIA_KEY][key.to_s] = value
-        @flash.inertia_now_keys.add(key.to_s) if @now
+        key = key.to_s
+        existing = @flash[INERTIA_KEY].is_a?(Hash) ? @flash[INERTIA_KEY] : nil
+
+        if @now
+          if existing
+            existing.delete(key.to_sym)
+            existing[key] = value
+          else
+            @flash[INERTIA_KEY] = { key => value }
+          end
+          @flash.inertia_now_keys.add(key)
+        else
+          if existing
+            @flash.inertia_now_keys.merge(existing.keys.map(&:to_s)) if @flash.inertia_discarded?
+            merged = existing.transform_keys(&:to_s).merge(key => value)
+          else
+            merged = { key => value }
+          end
+          @flash.inertia_now_keys.delete(key)
+          @flash[INERTIA_KEY] = merged
+        end
       end
 
       def [](key)
