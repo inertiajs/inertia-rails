@@ -27,6 +27,12 @@ module InertiaRails
       super
     end
 
+    # Clear .now tracking when the inertia flash hash is reassigned directly
+    def []=(key, value)
+      @inertia_now_keys&.clear if key.to_s == INERTIA_KEY
+      super
+    end
+
     # Override to filter .now keys from nested inertia hash before session persistence
     def to_session_value
       value = super
@@ -61,24 +67,23 @@ module InertiaRails
       def []=(key, value)
         key = key.to_s
         existing = @flash[INERTIA_KEY].is_a?(Hash) ? @flash[INERTIA_KEY] : nil
+        merged = existing ? existing.transform_keys(&:to_s).merge(key => value) : { key => value }
 
         if @now
-          if existing
-            existing.delete(key.to_sym)
-            existing[key] = value
+          if existing && @flash.inertia_discarded?
+            @flash.now[INERTIA_KEY] = merged
           else
-            @flash[INERTIA_KEY] = { key => value }
+            previous_now_keys = @flash.inertia_now_keys.dup
+            @flash[INERTIA_KEY] = merged
+            @flash.inertia_now_keys.replace(previous_now_keys)
           end
           @flash.inertia_now_keys.add(key)
         else
-          if existing
-            @flash.inertia_now_keys.merge(existing.keys.map(&:to_s)) if @flash.inertia_discarded?
-            merged = existing.transform_keys(&:to_s).merge(key => value)
-          else
-            merged = { key => value }
-          end
-          @flash.inertia_now_keys.delete(key)
+          previous_now_keys = @flash.inertia_now_keys.dup
+          previous_now_keys.merge(existing.keys.map(&:to_s)) if existing && @flash.inertia_discarded?
+          previous_now_keys.delete(key)
           @flash[INERTIA_KEY] = merged
+          @flash.inertia_now_keys.replace(previous_now_keys)
         end
       end
 

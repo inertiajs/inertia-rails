@@ -97,6 +97,28 @@ RSpec.describe 'flash data shared via redirect', type: :request do
       expect(flash_hash.inertia[:temp]).to eq('only now')
       expect(flash_hash.inertia[:saved]).to eq('next request')
     end
+
+    it 'clears stale .now tracking when flash[:inertia] is reassigned directly' do
+      flash_hash = ActionDispatch::Flash::FlashHash.new
+      flash_hash.now.inertia[:toast] = 'temporary'
+      flash_hash[:inertia] = { toast: 'Saved!' }
+
+      expect(flash_hash.to_session_value).to eq(
+        'discard' => [],
+        'flashes' => { 'inertia' => { toast: 'Saved!' } }
+      )
+    end
+
+    it 'does not raise when flash.now.inertia updates a frozen existing hash' do
+      flash_hash = ActionDispatch::Flash::FlashHash.from_session_value(
+        'discard' => [],
+        'flashes' => { 'inertia' => { 'toast' => 'old' }.freeze }
+      )
+      flash_hash.now.inertia[:toast] = 'temporary'
+
+      expect(flash_hash.inertia[:toast]).to eq('temporary')
+      expect(flash_hash.to_session_value).to be_nil
+    end
   end
 
   context 'flash with errors' do
