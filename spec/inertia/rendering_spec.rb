@@ -1101,6 +1101,18 @@ RSpec.describe 'rendering inertia views', type: :request do
       allow(InertiaRails).to receive(:cache_store).and_return(cache_store)
     end
 
+    it 'skips cache key expansion when a partial reload omits the cached prop' do
+      allow(ActiveSupport::Cache).to receive(:expand_cache_key).and_call_original
+
+      get cached_props_path, headers: headers.merge(
+        'X-Inertia-Partial-Component' => 'TestComponent',
+        'X-Inertia-Partial-Data' => 'name'
+      )
+
+      expect(response.parsed_body['props']).to eq({ 'name' => 'Brian' })
+      expect(ActiveSupport::Cache).not_to have_received(:expand_cache_key).with('stats_key')
+    end
+
     context 'InertiaRails.cache in props' do
       before { get cached_props_path, headers: headers }
 
