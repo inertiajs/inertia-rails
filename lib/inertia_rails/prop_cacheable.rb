@@ -3,29 +3,23 @@
 module InertiaRails
   module PropCacheable
     def initialize(**props, &block)
-      cache_arg = props.delete(:cache)
-
-      if cache_arg.is_a?(Hash)
-        raise ArgumentError, 'cache: hash requires a :key' unless cache_arg.key?(:key)
-
-        @cache_key = derive_cache_key(cache_arg.delete(:key))
-        @cache_options = cache_arg.freeze
-      elsif cache_arg
-        @cache_key = derive_cache_key(cache_arg)
-        @cache_options = nil
+      if (cache = props.delete(:cache))
+        cache = { key: cache } unless cache.is_a?(Hash)
+        @raw_cache_key = cache.fetch(:key) { raise ArgumentError, 'cache: hash requires a :key' }
+        @cache_options = cache.except(:key).freeze
       end
 
       super
     end
 
     def cached?
-      !@cache_key.nil?
+      !@cache_options.nil?
     end
 
     def call(controller, **)
       return super unless cached?
 
-      json = InertiaRails.cache_store.fetch(@cache_key, **(@cache_options || {})) do
+      json = InertiaRails.cache_store.fetch(cache_key, **@cache_options) do
         resolve_for_cache(super, controller).to_json
       end
       RawJson.new(json)
@@ -47,10 +41,9 @@ module InertiaRails
       end
     end
 
-    def derive_cache_key(raw_key)
-      expanded = ActiveSupport::Cache.expand_cache_key(raw_key)
+    def cache_key
       # `@2` retires entries cached before serializers were resolved, which may hold their instance variables.
-      "inertia_rails/@2/#{expanded}"
+      @cache_key ||= "inertia_rails/@2/#{ActiveSupport::Cache.expand_cache_key(@raw_cache_key)}"
     end
   end
 end
