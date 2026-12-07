@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* Fix `flash.inertia` losing entries across chained redirects and when overriding a key previously set via `flash.now.inertia`, and avoid mutating in-memory flash entries in `to_session_value` (@ken3ypa)
+
 ## [3.24.0] - 2026-11-26
 
 * Honor `to_inertia` on arrays and hashes nested in array props, and speed up partial reloads with nested `only` and `except` paths. Pass `ActiveSupport::OrderedOptions` as `options.to_h` to send its keys (@skryukov).

@@ -169,6 +169,22 @@ class InertiaTestController < ApplicationController
     redirect_to redirect_with_inertia_flash_path
   end
 
+  def double_redirect_with_flash_method
+    flash.inertia[:first] = 'first flash'
+    redirect_to second_redirect_with_flash_method_path
+  end
+
+  def second_redirect_with_flash_method
+    flash.inertia[:second] = 'second flash'
+    redirect_to empty_test_path
+  end
+
+  def redirect_with_overridden_inertia_flash_now
+    flash.now.inertia[:toast] = 'temporary'
+    flash.inertia[:toast] = 'persisted'
+    redirect_to empty_test_path
+  end
+
   def render_with_inertia_flash_method
     flash.inertia[:success] = 'Item saved!'
     flash.inertia[:notice] = 'Changes applied'
