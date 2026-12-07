@@ -30,7 +30,8 @@ module InertiaRails
     end
 
     class TestResponse
-      attr_reader :view_data, :props, :component, :flash, :deferred_props, :scroll_props, :once_props, :live_props
+      attr_reader :view_data, :props, :component, :version, :flash, :deferred_props, :scroll_props, :once_props,
+                  :live_props
 
       def call(params)
         assign_locals(params)
@@ -58,6 +59,7 @@ module InertiaRails
         page = page.with_indifferent_access
         @props = (page[:props] || {}).with_indifferent_access
         @component = page[:component]
+        @version = page[:version]
         @flash = (page[:flash] || {}).with_indifferent_access
         @deferred_props = (page[:deferredProps] || {}).with_indifferent_access
         @scroll_props = (page[:scrollProps] || {}).with_indifferent_access
@@ -213,21 +215,11 @@ module InertiaRails
       end
 
       def inertia_reload_only(*props)
-        partial_headers = {
-          'X-Inertia' => 'true',
-          'X-Inertia-Partial-Data' => props.join(','),
-          'X-Inertia-Partial-Component' => inertia.component,
-        }
-        get request.fullpath, headers: partial_headers
+        get request.fullpath, headers: inertia_reload_headers('X-Inertia-Partial-Data' => props.join(','))
       end
 
       def inertia_reload_except(*props)
-        partial_headers = {
-          'X-Inertia' => 'true',
-          'X-Inertia-Partial-Except' => props.join(','),
-          'X-Inertia-Partial-Component' => inertia.component,
-        }
-        get request.fullpath, headers: partial_headers
+        get request.fullpath, headers: inertia_reload_headers('X-Inertia-Partial-Except' => props.join(','))
       end
 
       def inertia_load_deferred_props(group = nil)
@@ -239,6 +231,18 @@ module InertiaRails
       end
 
       private
+
+      # The headers of a partial reload of the current page. The client sends
+      # the version of the page unless it is blank, and the middleware answers
+      # a version other than the app's with a 409.
+      def inertia_reload_headers(partial_header)
+        {
+          'X-Inertia' => 'true',
+          'X-Inertia-Version' => inertia.version.presence&.to_s,
+          'X-Inertia-Partial-Component' => inertia.component,
+          **partial_header,
+        }.compact
+      end
 
       def validate_inertia_helper_type!(response)
         return if response.nil? || response.is_a?(InertiaRails::Testing::TestResponse)
