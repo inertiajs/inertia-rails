@@ -5,6 +5,7 @@ import path from 'path'
 import llmstxt from 'vitepress-plugin-llms'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { availableSinceMarkdownPlugin } from './availableSinceMarkdownPlugin'
+import { generateFrameworkDocs } from './frameworkDocs.mjs'
 import { tabsMarkdownPlugin } from './vitepress-plugin-tabs/tabsMarkdownPlugin'
 
 const title = 'Inertia Rails'
@@ -245,6 +246,7 @@ export default withMermaid({
     ],
   },
   async buildEnd(siteconfig) {
+    await generateFrameworkDocs(siteconfig)
     async function loadSvgFontBuffers() {
       const interFontFilesDirectoryPath = path.join(
         require.resolve('@fontsource/inter'),
