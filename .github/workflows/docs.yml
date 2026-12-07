@@ -68,7 +68,9 @@ jobs:
 
       - name: Build docs
         working-directory: ./docs
-        run: npm run docs:build
+        run: |
+          npm run docs:build
+          node --test tests/framework-docs.test.mjs
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
