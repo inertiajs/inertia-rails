@@ -76,3 +76,53 @@ jobs:
             tmp/scaffold_example/log
             tmp/scaffold_example/tmp/screenshots
           if-no-files-found: ignore
+
+  starter-kit-lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - framework: react
+            revision: a46c3fca7e1d6bdae373dc4d130e03688bc1f5f9
+          - framework: vue
+            revision: 557b985dc5d99d101ad97c8a9618b77da9f5b12d
+          - framework: svelte
+            revision: dcabb84e63a650407cbc5787b670ef306252f640
+    defaults:
+      run:
+        working-directory: tmp/starter-kit
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: inertia-rails/${{ matrix.framework }}-starter-kit
+          ref: ${{ matrix.revision }}
+          path: tmp/starter-kit
+
+      - name: Use the adapter under test
+        run: |
+          sed -i 's|^gem "inertia_rails".*|gem "inertia_rails", path: "../.."|' Gemfile
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: tmp/starter-kit
+      - run: bundle install
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: tmp/starter-kit/.node-version
+          cache: npm
+          cache-dependency-path: tmp/starter-kit/package-lock.json
+      - run: npm ci
+
+      - name: Generate scaffolds and check their output
+        env:
+          # Development auto-corrects generated Ruby before RuboCop can inspect it.
+          RAILS_ENV: test
+        run: |
+          bin/rails generate inertia:scaffold Article title:string photo:attachment files:attachments
+          bin/rails generate inertia:scaffold VendorQuote
+          test -f app/javascript/pages/articles/types.ts
+          test -f app/javascript/pages/vendor_quotes/types.ts
+          npm run lint
+          npm run format
+          bin/rubocop app/controllers/{articles,vendor_quotes}_controller.rb

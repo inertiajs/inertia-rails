@@ -1,10 +1,12 @@
 <script lang="ts">
   import { Link } from '@inertiajs/svelte'
 
-  import type { <%= inertia_model_type %> } from './types'
   import Form from './form.svelte'
+<% if form_uses_record? -%>
+  import type { <%= inertia_model_type %> } from './types'
 
   let { <%= singular_table_name %> }: { <%= singular_table_name %>: <%= inertia_model_type %> } = $props()
+<% end -%>
 </script>
 
 <svelte:head>
@@ -14,7 +16,9 @@
 <h1>New <%= human_name.downcase %></h1>
 
 <Form
+<% if form_uses_record? -%>
   {<%= singular_table_name %>}
+<% end -%>
   submitText="Create <%= human_name %>"
   action="<%= js_resources_path %>"
   method="post"

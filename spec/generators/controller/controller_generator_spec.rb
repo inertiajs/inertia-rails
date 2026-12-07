@@ -8,6 +8,22 @@ RSpec.describe InertiaTemplates::Generators::ControllerGenerator, type: :generat
 
   before { prepare_destination }
 
+  it 'uses the configured source directory on older rails_vite versions' do
+    stub_const('RailsVite', double(config: double(source_dir: 'app/javascript')))
+
+    run_generator %w[Ticket show --frontend-framework=react]
+
+    expect(File).to exist(File.join(destination_root, 'app/javascript/pages/ticket/show.jsx'))
+  end
+
+  it 'falls back to app/javascript when rails_vite reports a blank source path' do
+    stub_const('RailsVite', double(config: double(source_path: '', source_dir: '')))
+
+    expect do
+      described_class.start(%w[Ticket show --frontend-framework=react --pretend], destination_root: destination_root)
+    end.to output(%r{app/javascript/pages/ticket/show\.jsx}).to_stdout
+  end
+
   it 'generates view filenames that match action names for nested controllers' do
     run_generator %w[Admin::Tickets index show_details --frontend-framework=react --typescript]
 

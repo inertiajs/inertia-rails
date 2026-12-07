@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
+
 import Form from './form'
+<% if form_uses_record? -%>
 import type { <%= inertia_model_type %> } from './types'
 
 interface NewProps {
@@ -7,6 +9,9 @@ interface NewProps {
 }
 
 export default function New({ <%= singular_table_name %> }: NewProps) {
+<% else -%>
+export default function New() {
+<% end -%>
   return (
     <>
       <Head title="New <%= human_name.downcase %>" />
@@ -15,7 +20,9 @@ export default function New({ <%= singular_table_name %> }: NewProps) {
         <h1 className="font-bold text-4xl">New <%= human_name.downcase %></h1>
 
         <Form
+<% if form_uses_record? -%>
           <%= singular_table_name %>={<%= singular_table_name %>}
+<% end -%>
           method="post"
           action="<%= js_resources_path %>"
           submitText="Create <%= human_name %>"

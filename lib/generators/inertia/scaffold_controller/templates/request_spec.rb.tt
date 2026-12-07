@@ -1,0 +1,95 @@
+require "rails_helper"
+require "inertia_rails/rspec"
+
+<% module_namespacing do -%>
+RSpec.describe "/<%= controller_file_path %>", type: :request do
+<% if mountable_engine? -%>
+  include Engine.routes.url_helpers
+
+<% end -%>
+  let(:valid_attributes) do
+    skip("Add attributes for a valid <%= class_name %>")
+  end
+
+  let(:invalid_attributes) do
+    skip("Add attributes that fail <%= class_name %> validation")
+  end
+
+<% unless options[:singleton] -%>
+  it "renders the index page" do
+    get <%= index_helper %>_url
+    expect(response).to be_successful
+    expect(inertia).to be_inertia_response
+  end
+
+<% end -%>
+  it "renders the show page" do
+    <%= file_name %> = <%= class_name %>.create!(valid_attributes)
+    get <%= show_helper %>
+    expect(response).to be_successful
+    expect(inertia).to be_inertia_response
+  end
+
+  it "renders the new page" do
+    get <%= new_helper %>
+    expect(response).to be_successful
+    expect(inertia).to be_inertia_response
+  end
+
+  it "renders the edit page" do
+    <%= file_name %> = <%= class_name %>.create!(valid_attributes)
+    get <%= edit_helper %>
+    expect(response).to be_successful
+    expect(inertia).to be_inertia_response
+  end
+
+  describe "POST /create" do
+    it "creates a <%= class_name %> and redirects to it" do
+      expect {
+        post <%= index_helper %>_url, params: { <%= singular_table_name %>: valid_attributes }
+      }.to change(<%= class_name %>, :count).by(1)
+
+      expect(response).to redirect_to(<%= show_helper("#{class_name}.last") %>)
+    end
+
+    it "redirects to the new page with validation errors" do
+      expect {
+        post <%= index_helper %>_url, params: { <%= singular_table_name %>: invalid_attributes }
+      }.not_to change(<%= class_name %>, :count)
+
+      expect(response).to redirect_to(<%= new_helper %>)
+      follow_redirect!
+      expect(inertia).to(have_props { |props| props[:errors].present? })
+    end
+  end
+
+  describe "PATCH /update" do
+    let(:new_attributes) do
+      skip("Add attributes for updating a <%= class_name %>")
+    end
+
+    it "redirects to the updated <%= singular_table_name %>" do
+      <%= file_name %> = <%= class_name %>.create!(valid_attributes)
+      patch <%= show_helper %>, params: { <%= singular_table_name %>: new_attributes }
+      expect(response).to redirect_to(<%= show_helper %>)
+    end
+
+    it "redirects to the edit page with validation errors" do
+      <%= file_name %> = <%= class_name %>.create!(valid_attributes)
+      patch <%= show_helper %>, params: { <%= singular_table_name %>: invalid_attributes }
+      expect(response).to redirect_to(<%= edit_helper %>)
+      follow_redirect!
+      expect(inertia).to(have_props { |props| props[:errors].present? })
+    end
+  end
+
+  it "destroys the <%= singular_table_name %> and redirects to the list" do
+    <%= file_name %> = <%= class_name %>.create!(valid_attributes)
+    expect {
+      delete <%= show_helper %>
+    }.to change(<%= class_name %>, :count).by(-1)
+
+    expect(response).to redirect_to(<%= index_helper %>_url)
+  end
+end
+<% end -%>

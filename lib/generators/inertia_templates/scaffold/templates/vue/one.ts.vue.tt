@@ -1,5 +1,8 @@
 <template>
   <div>
+<% if attributes.all?(&:password_digest?) -%>
+    <p>ID: {{ <%= singular_table_name %>.id }}</p>
+<% end -%>
 <% attributes.reject(&:password_digest?).each do |attribute| -%>
     <p>
       <strong><%= attribute.human_name %>:</strong>
@@ -10,7 +13,7 @@
     </p>
 <% elsif attribute.attachments? -%>
     </p>
-    <div v-for="file in <%= singular_table_name %>.<%= attribute.column_name %>">
+    <div v-for="file in <%= singular_table_name %>.<%= attribute.column_name %>" :key="file.url">
       <a :href="file.url">{{ file.filename }}</a>
     </div>
 <% else -%>
@@ -22,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { <%= inertia_model_type %> } from './types'
+import type { <%= inertia_model_type %> } from './types'
 
 const { <%= singular_table_name %> } = defineProps<{ <%= singular_table_name %>: <%= inertia_model_type %> }>()
 </script>

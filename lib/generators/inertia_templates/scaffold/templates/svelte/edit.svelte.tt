@@ -13,7 +13,9 @@
 <h1>Editing <%= human_name.downcase %></h1>
 
 <Form
+<% if form_uses_record? -%>
   {<%= singular_table_name %>}
+<% end -%>
   submitText="Update <%= human_name %>"
   action={`<%= js_resource_path %>`}
   method="patch"

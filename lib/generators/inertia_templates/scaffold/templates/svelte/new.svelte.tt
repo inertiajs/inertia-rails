@@ -3,7 +3,9 @@
 
   import Form from './form.svelte'
 
+<% if form_uses_record? -%>
   let { <%= singular_table_name %> } = $props()
+<% end -%>
 </script>
 
 <svelte:head>
@@ -13,7 +15,9 @@
 <h1>New <%= human_name.downcase %></h1>
 
 <Form
+<% if form_uses_record? -%>
   {<%= singular_table_name %>}
+<% end -%>
   submitText="Create <%= human_name %>"
   action="<%= js_resources_path %>"
   method="post"

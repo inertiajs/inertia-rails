@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
+
 import Form from './form.vue'
 import type { <%= inertia_model_type %> } from './types'
 

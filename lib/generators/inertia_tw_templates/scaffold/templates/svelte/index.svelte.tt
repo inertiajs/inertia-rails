@@ -1,5 +1,6 @@
 <script>
   import { Link, page } from '@inertiajs/svelte'
+
   import <%= inertia_component_name %> from './<%= singular_name %>.svelte'
 
   let { <%= plural_table_name %> } = $props()
