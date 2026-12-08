@@ -64,7 +64,7 @@ export default withMermaid({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide' },
-      { text: 'Cookbook', link: '/cookbook/integrating-shadcn-ui' },
+      { text: 'Cookbook', link: '/cookbook/' },
       { text: 'Awesome', link: '/awesome' },
       {
         text: 'Links',
@@ -189,6 +189,7 @@ export default withMermaid({
       '/cookbook': [
         {
           items: [
+            { text: 'Overview', link: '/cookbook/' },
             {
               text: 'Integrations',
               items: [
