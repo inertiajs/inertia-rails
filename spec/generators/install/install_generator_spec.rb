@@ -91,6 +91,31 @@ RSpec.describe Inertia::Generators::InstallGenerator, type: :generator do
     end
   end
 
+  context 'with vite_rails in the Gemfile before vite install has run' do
+    let(:args) { super() + %w[--vite --typescript] }
+
+    before do
+      prepare_application
+      File.write(File.join(destination_root, 'config/vite.json'),
+                 JSON.generate('all' => { 'sourceCodeDir' => 'app/javascript' }))
+      File.open(File.join(destination_root, 'Gemfile'), 'a') { |file| file.puts "gem 'vite_rails'" }
+      stub_const('ViteRuby', double(config: double(source_code_dir: 'app/frontend')))
+    end
+
+    it 'writes the entrypoint and example page to the sourceCodeDir from config/vite.json' do
+      expect { generator }.not_to raise_error
+
+      expect(destination_root).to(have_structure do
+        directory('app/javascript') do
+          file('entrypoints/inertia.tsx')
+          file('pages/inertia_example/index.tsx')
+          file('types/vite-env.d.ts')
+        end
+      end)
+      expect(File).not_to exist(File.join(destination_root, 'app/frontend/entrypoints/inertia.tsx'))
+    end
+  end
+
   context 'with --tailwind' do
     let(:args) { super() + %w[--tailwind] }
 

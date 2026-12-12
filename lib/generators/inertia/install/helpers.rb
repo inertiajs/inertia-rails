@@ -5,12 +5,15 @@ module Inertia
     module Helpers
       ### FS Helpers
       def js_destination_path
-        return ViteRuby.config.source_code_dir if defined?(ViteRuby)
+        env_source_code_dir = ENV['VITE_RUBY_SOURCE_CODE_DIR']
+        return env_source_code_dir if env_source_code_dir && !env_source_code_dir.empty?
 
         if file?('config/vite.json')
           source_code_dir = JSON.parse(File.read(file_path('config/vite.json'))).dig('all', 'sourceCodeDir')
           return source_code_dir if source_code_dir
         end
+
+        return ViteRuby.config.source_code_dir if defined?(ViteRuby)
 
         'app/frontend'
       end
