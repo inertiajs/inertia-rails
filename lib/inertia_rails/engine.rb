@@ -59,7 +59,7 @@ module InertiaRails
 
     initializer 'inertia_rails.flash_extension' do
       ActionDispatch::Flash::FlashHash.prepend ::InertiaRails::FlashExtension
-      ActionDispatch::Flash::FlashNow.prepend ::InertiaRails::FlashExtension
+      ActionDispatch::Flash::FlashNow.prepend ::InertiaRails::FlashExtension::Now
     end
 
     initializer 'inertia_rails.request' do
