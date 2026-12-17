@@ -85,6 +85,34 @@ RSpec.describe 'flash data shared via redirect', type: :request do
       expect(parsed['flash']).to eq({ 'toast' => 'persisted' })
     end
 
+    it 'lets inline redirect flash replace a temporary value' do
+      post redirect_with_inline_inertia_flash_path, headers: headers
+      get response.headers['Location'], headers: headers
+
+      expect(response.parsed_body['flash']).to eq('toast' => 'Saved!')
+    end
+
+    it 'keeps temporary values out of the session when updating an unrelated key' do
+      flash_hash = ActionDispatch::Flash::FlashHash.new
+      flash_hash.now.inertia[:toast] = 'temporary'
+      flash_hash.update(notice: 'saved')
+
+      expect(flash_hash.to_session_value['flashes']).to eq('notice' => 'saved')
+    end
+
+    it 'expires incoming and temporary values while keeping newly written keys' do
+      flash_hash = ActionDispatch::Flash::FlashHash.from_session_value(
+        'flashes' => { 'inertia' => { 'old' => 1, 'updated' => 2 } }
+      )
+      flash_hash.now.inertia[:temp] = 3
+      flash_hash.inertia[:updated] = 4
+      flash_hash.inertia[:new] = 5
+      flash_hash.now.inertia[:new] = 6
+
+      expect(flash_hash.to_session_value['flashes']).to eq('inertia' => { 'updated' => 4 })
+      expect(flash_hash.inertia.to_h).to eq('old' => 1, 'updated' => 4, 'temp' => 3, 'new' => 6)
+    end
+
     it 'does not mutate in-memory flash.now.inertia entries in to_session_value' do
       flash_hash = ActionDispatch::Flash::FlashHash.new
       flash_hash.now.inertia[:temp] = 'only now'

@@ -8,7 +8,13 @@ module InertiaRails
     INERTIA_KEY = 'inertia'
 
     def inertia
-      @inertia ||= InertiaFlashScope.new(self)
+      InertiaFlashScope.new(self, now: false)
+    end
+
+    module Now
+      def inertia
+        InertiaFlashScope.new(flash, now: true)
+      end
     end
 
     # Keys set via flash.now.inertia that should not persist to session
@@ -33,6 +39,15 @@ module InertiaRails
       super
     end
 
+    # Rails uses update for redirect_to(..., flash: ...), bypassing []=.
+    def update(other)
+      return super unless @inertia_now_keys&.any?
+
+      super.tap do
+        @inertia_now_keys.clear if other.key?(:inertia) || other.key?(INERTIA_KEY)
+      end
+    end
+
     # Override to filter .now keys from nested inertia hash before session persistence
     def to_session_value
       value = super
@@ -54,37 +69,26 @@ module InertiaRails
     end
 
     class InertiaFlashScope
-      def initialize(flash_or_now)
-        if flash_or_now.respond_to?(:flash)
-          @flash = flash_or_now.flash
-          @now = true
-        else
-          @flash = flash_or_now
-          @now = false
-        end
+      def initialize(flash, now:)
+        @flash = flash
+        @now = now
       end
 
       def []=(key, value)
         key = key.to_s
-        existing = @flash[INERTIA_KEY].is_a?(Hash) ? @flash[INERTIA_KEY] : nil
-        merged = existing ? existing.transform_keys(&:to_s).merge(key => value) : { key => value }
+        existing = @flash[INERTIA_KEY]
+        values = existing.is_a?(Hash) ? existing.transform_keys(&:to_s) : {}
+        discarded = @flash.inertia_discarded?
 
-        if @now
-          if existing && @flash.inertia_discarded?
-            @flash.now[INERTIA_KEY] = merged
-          else
-            previous_now_keys = @flash.inertia_now_keys.dup
-            @flash[INERTIA_KEY] = merged
-            @flash.inertia_now_keys.replace(previous_now_keys)
-          end
-          @flash.inertia_now_keys.add(key)
-        else
-          previous_now_keys = @flash.inertia_now_keys.dup
-          previous_now_keys.merge(existing.keys.map(&:to_s)) if existing && @flash.inertia_discarded?
-          previous_now_keys.delete(key)
-          @flash[INERTIA_KEY] = merged
-          @flash.inertia_now_keys.replace(previous_now_keys)
-        end
+        # Reassigning the namespace clears its tracking. Preserve the lifetime of the other keys.
+        now_keys = @flash.inertia_now_keys.dup
+        now_keys.merge(values.keys) if discarded && !@now
+        @now ? now_keys.add(key) : now_keys.delete(key)
+
+        values[key] = value
+        target = @now && discarded ? @flash.now : @flash
+        target[INERTIA_KEY] = values
+        @flash.inertia_now_keys.replace(now_keys)
       end
 
       def [](key)

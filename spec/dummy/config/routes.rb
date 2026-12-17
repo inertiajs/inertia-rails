@@ -141,6 +141,7 @@ Rails.application.routes.draw do
   post 'double_redirect_with_flash_method' => 'inertia_test#double_redirect_with_flash_method'
   get 'second_redirect_with_flash_method' => 'inertia_test#second_redirect_with_flash_method'
   post 'redirect_with_overridden_inertia_flash_now' => 'inertia_test#redirect_with_overridden_inertia_flash_now'
+  post 'redirect_with_inline_inertia_flash' => 'inertia_test#redirect_with_inline_inertia_flash'
   get 'render_with_inertia_flash_method' => 'inertia_test#render_with_inertia_flash_method'
   get 'render_with_inertia_flash_now' => 'inertia_test#render_with_inertia_flash_now'
   post 'redirect_with_kept_inertia_flash_now' => 'inertia_test#redirect_with_kept_inertia_flash_now'

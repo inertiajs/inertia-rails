@@ -185,6 +185,11 @@ class InertiaTestController < ApplicationController
     redirect_to empty_test_path
   end
 
+  def redirect_with_inline_inertia_flash
+    flash.now.inertia[:toast] = 'temporary'
+    redirect_to empty_test_path, flash: { inertia: { toast: 'Saved!' } }
+  end
+
   def render_with_inertia_flash_method
     flash.inertia[:success] = 'Item saved!'
     flash.inertia[:notice] = 'Changes applied'
