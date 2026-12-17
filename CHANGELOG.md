@@ -6,7 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-* Fix the `inertia_reload_only`, `inertia_reload_except` and `inertia_load_deferred_props` test helpers getting a `409` in apps that set `config.version`, as the install generator does. They now send the version of the page, as the client does. It is also available as `inertia.version` (@singye3)
+* Fix partial reload test helpers returning `409` when `config.version` is set (@singye3)
+* Ask prop types for `deferred?`, `merge?`, `once?`, `fresh?`, `live?` and `rescue?` without `try`, which allocated for each question (@thomasklemm)
 
 ## [3.24.0] - 2026-11-26
 
