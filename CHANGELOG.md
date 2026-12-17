@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 * Fix `flash.inertia` losing entries across chained redirects and when overriding a key previously set via `flash.now.inertia`, and avoid mutating in-memory flash entries in `to_session_value` (@ken3ypa)
+* Fix partial reload test helpers returning `409` when `config.version` is set (@singye3)
+* Ask prop types for `deferred?`, `merge?`, `once?`, `fresh?`, `live?` and `rescue?` without `try`, which allocated for each question (@thomasklemm)
 
 ## [3.24.0] - 2026-11-26
 

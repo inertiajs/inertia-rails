@@ -58,6 +58,7 @@ A curated list of community resources, tools, and content for Inertia Rails.
 
 ### Open source
 
+- [Aixle Flow](https://github.com/AixleHQ/flow) — Self-hosted Kanban board that runs AI coding agents (Claude Code, Codex, Cursor CLI and others) in containers through durable workflows, built with Rails 8.1, Inertia.js and React 19
 - [Code Basics](https://code-basics.com) — Free online programming courses. **Code available on [GitHub](https://github.com/hexlet-basics/hexlet-basics)**
 - [Redprints CFP](https://github.com/evilmartians/redprints-cfp) — Open source CFP management app built with Rails and Inertia.js
 
