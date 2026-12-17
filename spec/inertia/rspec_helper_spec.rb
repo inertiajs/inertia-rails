@@ -725,8 +725,6 @@ RSpec.describe InertiaRails::RSpec, type: :request do
       end
     end
 
-    # The middleware answers a reload that comes with another version than the
-    # app's with a 409, after the props of that reload were already rendered.
     describe 'the response to a reload' do
       before { get deferred_props_path }
 

@@ -232,9 +232,6 @@ module InertiaRails
 
       private
 
-      # The headers of a partial reload of the current page. The client sends
-      # the version of the page unless it is blank, and the middleware answers
-      # a version other than the app's with a 409.
       def inertia_reload_headers(partial_header)
         {
           'X-Inertia' => 'true',
