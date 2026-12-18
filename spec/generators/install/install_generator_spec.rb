@@ -88,6 +88,30 @@ RSpec.describe Inertia::Generators::InstallGenerator, type: :generator do
 
         include_context 'assert application.js entrypoint renaming'
       end
+
+      context 'when ViteRuby is loaded before vite install picks app/javascript' do
+        let(:args) { super() + %w[--typescript] }
+        let(:vite_config) { double(source_code_dir: 'app/frontend') }
+
+        before do
+          FileUtils.mkdir_p(File.join(destination_root, 'app/javascript'))
+          stub_const('ViteRuby', double(config: vite_config))
+          allow(ViteRuby).to receive(:configure) do
+            allow(vite_config).to receive(:source_code_dir).and_return('app/javascript')
+          end
+        end
+
+        it 'writes the Inertia files to app/javascript' do
+          expect { generator }.not_to raise_error
+          expect(destination_root).to(have_structure do
+            directory('app/javascript') do
+              file('entrypoints/application.ts')
+              file('entrypoints/inertia.tsx')
+              file('pages/inertia_example/index.tsx')
+            end
+          end)
+        end
+      end
     end
   end
 

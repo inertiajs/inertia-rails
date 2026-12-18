@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* Fix `inertia:install --vite` writing the Inertia files to `app/frontend` when `vite install` sets `sourceCodeDir` to `app/javascript` (@singye3)
 * Fix partial reload test helpers returning `409` when `config.version` is set (@singye3)
 * Ask prop types for `deferred?`, `merge?`, `once?`, `fresh?`, `live?` and `rescue?` without `try`, which allocated for each question (@thomasklemm)
 
