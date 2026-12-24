@@ -42,37 +42,23 @@ Installing Inertia's Rails adapter
 
 ## Setting Up Path Aliases
 
-Let's configure our project to work seamlessly with `shadcn/ui`. Choose your path based on whether you're using TypeScript or JavaScript.
+The generator already maps `@/*` to `app/frontend` for Vite (through `vite-plugin-ruby`) and, with TypeScript, in `tsconfig.app.json`. The `shadcn` CLI reads aliases from the root config file only, so add the same mapping there.
 
 :::tabs key:languages
 
 == TypeScript
 
-You'll need to configure two files. First, update your `tsconfig.app.json`:
+Add `compilerOptions` to your `tsconfig.json`:
 
 ```json lines
 {
-  "compilerOptions": {
+  "files": [],
+  "references": [
     // ...
-    "baseUrl": ".",
+  ],
+  "compilerOptions": {
     "paths": {
       "@/*": ["./app/frontend/*"]
-    }
-  }
-  // ...
-}
-```
-
-Then, set up your `tsconfig.json` to match `shadcn/ui`'s requirements (note the `baseUrl` and `paths` properties are different from the `tsconfig.app.json`):
-
-```json lines
-{
-  //...
-  "compilerOptions": {
-    /* Required for shadcn-ui/ui */
-    "baseUrl": "./app/frontend",
-    "paths": {
-      "@/*": ["./*"]
     }
   }
 }
@@ -80,14 +66,13 @@ Then, set up your `tsconfig.json` to match `shadcn/ui`'s requirements (note the 
 
 == JavaScript
 
-Using JavaScript? It's even simpler! Just create a `jsconfig.json`:
+Create a `jsconfig.json`:
 
 ```json
 {
   "compilerOptions": {
-    "baseUrl": "./app/frontend",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./app/frontend/*"]
     }
   }
 }
@@ -95,31 +80,33 @@ Using JavaScript? It's even simpler! Just create a `jsconfig.json`:
 
 :::
 
+> [!WARNING]
+> Without this mapping, the CLI writes files such as `lib/utils` into a literal `@/` directory in the project root.
+
 ## Initializing `shadcn/ui`
 
-Now you can initialize `shadcn/ui` with a single command:
+The generator sets up Tailwind CSS v4 with the `@tailwindcss/vite` plugin and no `tailwind.config.js`; the `shadcn` CLI detects it as v4. Initialize `shadcn/ui`:
 
 ```bash
 npx shadcn@latest init
 
 ✔ Preflight checks.
 ✔ Verifying framework. Found Vite.
-✔ Validating Tailwind CSS.
+✔ Validating Tailwind CSS. Found v4.
 ✔ Validating import alias.
-✔ Which style would you like to use? › New York
-✔ Which color would you like to use as the base color? › Neutral
-✔ Would you like to use CSS variables for theming? … no / yes
+✔ Which preset would you like to use? › Nova
 ✔ Writing components.json.
 ✔ Checking registry.
-✔ Updating tailwind.config.js
-✔ Updating app/frontend/entrypoints/application.css
 ✔ Installing dependencies.
 ✔ Created 1 file:
-  - app/frontend/lib/utils.js
+  - app/frontend/lib/utils.ts
+✔ Updating app/frontend/entrypoints/application.css
 
-Success! Project initialization completed.
+Project initialization completed.
 You may now add components.
 ```
+
+The CLI adds the theme to `application.css`: `@import "tw-animate-css"`, a `dark` variant, `@theme inline` and the `:root` and `.dark` color variables. In `components.json`, `tailwind.config` stays empty, as Tailwind CSS v4 needs no JavaScript config.
 
 You're all set! Want to try it out? Add your first component:
 
@@ -131,15 +118,3 @@ Now you can import and use your new button component from `@/components/ui/butto
 
 > [!NOTE]
 > Check out the [`shadcn/ui` components gallery](https://ui.shadcn.com/docs/components/accordion) to explore all the beautiful components at your disposal.
-
-## Troubleshooting
-
-If you're using `vite` and see this error `No Tailwind CSS configuration found at path....` (but do have a `tailwind.config.js`) ensure you've imported the CSS properly.
-
-```
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
-
-Reference: [Link to Common Github Issue](https://github.com/shadcn-ui/ui/issues/4677)
